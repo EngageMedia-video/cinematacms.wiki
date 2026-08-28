@@ -1,33 +1,32 @@
-# Working with coding agents
+# Work with coding agents
 
-CinemataCMS gives every agent the same task lifecycle and the same verification
-baseline. The canonical description is
-[`docs/technical/agentic-workflow.md`](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/technical/agentic-workflow.md).
+The repository keeps agent instructions beside the code they govern. Use this
+page to find the relevant source.
 
-## How the repository instructs an agent
+## Start an agent task
 
-`AGENTS.md` is the entry point. Codex and GitHub Copilot read it directly, and
-`CLAUDE.md` imports it for Claude Code. Shared skills live in `.agents/skills/`;
-`.claude/skills` points at the same directory.
+- Read [`AGENTS.md`](https://github.com/EngageMedia-video/cinematacms/blob/main/AGENTS.md)
+  for repository-wide instructions.
+- Follow the
+  [shared task lifecycle](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/technical/agentic-workflow.md#run-repository-work)
+  for task routing and human decision points.
+- Use the
+  [repository skills](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/technical/agentic-workflow.md#repository-skills)
+  for the supported task paths.
 
-## What you still decide
+## Review agent-assisted work
 
-An agent proceeds while the work stays inside the accepted scope. You decide
-anything that changes public behavior, the data model, a security boundary,
-delivery scope, or an external system. A request to implement code is not
-permission to commit, push, open a pull request, or merge one.
+- Use the
+  [contribution workflow](https://github.com/EngageMedia-video/cinematacms/blob/main/CONTRIBUTING.md)
+  for verification, commits, and pull requests.
+- Review the change against
+  [`CODING_STANDARDS.md`](https://github.com/EngageMedia-video/cinematacms/blob/main/CODING_STANDARDS.md).
+- Follow the
+  [AI contribution policy](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/technical/engineering-standards-proposal.md#contributor-policy)
+  for declarations and attribution.
 
-## Reviewing agent-assisted work
+## Combine repository and personal configuration
 
-Check the diff against the requirement and the coding standards, not against the
-agent's summary. Confirm that the reported checks actually ran. Every commit
-that contains agent-produced content carries an `Assisted-by:` trailer, and the
-pull request carries exactly one AI declaration.
-
-## If you keep personal skills
-
-Several repository skills use a common name, such as `code-review` or `tdd`. If
-your personal skill directory has the same name, your agent may select yours.
-The repository rules still load through `AGENTS.md`. Invoke the repository file
-from `.agents/skills/` when you want the repository version, and follow
-`AGENTS.md` wherever the two disagree.
+Read
+[Shared and personal configuration](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/technical/agentic-workflow.md#shared-and-personal-configuration)
+before you add personal skills or agent adapters.

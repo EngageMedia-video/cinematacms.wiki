@@ -1,33 +1,26 @@
 # Contributor quickstart
 
-The authoritative version of each step is in the repository. This page is the
-order to do them in.
+Use this page to find the repository source for each part of a contribution.
 
-1. **Set up the environment.** Follow
-   [`docs/setup/Developer-Onboarding.md`](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/setup/Developer-Onboarding.md).
-   Keep local configuration in the ignored files that guide names.
-2. **Pick up work.** Read the issue and the code it touches before you edit.
-   `CONTRIBUTING.md` describes branch naming and the pull request expectations.
-3. **Write the change.** Follow
-   [`CODING_STANDARDS.md`](https://github.com/EngageMedia-video/cinematacms/blob/main/CODING_STANDARDS.md).
-   It decides the frontend track by directory, the React state and Effect
-   rules, Django request, ORM, and migration rules, test design, and color
-   tokens.
-4. **Verify.** Run the checks that cover every area you touched. Every change
-   also runs `make agent-check`. `make help` lists the current targets.
-5. **Open the pull request.** Record the commands you ran, the manual checks,
-   anything blocked or unrun, and the AI declaration.
+1. Follow the
+   [developer onboarding guide](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/setup/Developer-Onboarding.md)
+   to set up the project.
+2. Follow the
+   [contribution workflow](https://github.com/EngageMedia-video/cinematacms/blob/main/CONTRIBUTING.md)
+   to create a branch and understand the pull request requirements.
+3. Follow the
+   [coding standards](https://github.com/EngageMedia-video/cinematacms/blob/main/CODING_STANDARDS.md)
+   while you change code, tests, dependencies, or documentation.
+4. Use the
+   [verification section](https://github.com/EngageMedia-video/cinematacms/blob/main/CONTRIBUTING.md#verify-the-change)
+   before you commit or open a pull request.
+5. Read the
+   [AI contribution policy](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/technical/engineering-standards-proposal.md#contributor-policy)
+   before you record AI assistance.
 
-## Common questions
+## Find a specific rule
 
-**Which frontend track am I in?** The directory decides.
-`frontend/src/features/` is the modern track. `frontend/src/static/js/pages/`
-and `frontend/src/static/js/components/` are legacy, including the `-NEW-`
-directory. Lint enforces the boundary.
-
-**How do I color a component?** Use a semantic token utility such as
-`bg-bg-page` or `text-text-strong`. Lint rejects a raw CSS variable or a color
-literal in a modern component.
-
-**A check fails in an environment I cannot fix.** Report the command, the exact
-failure, and the checks that did run. Never describe an unrun check as passing.
+- [Choose the frontend track](https://github.com/EngageMedia-video/cinematacms/blob/main/CODING_STANDARDS.md#choose-the-frontend-track-by-directory)
+- [Use semantic color tokens](https://github.com/EngageMedia-video/cinematacms/blob/main/CODING_STANDARDS.md#color-a-modern-component-with-semantic-tokens)
+- [Write safe Django migrations](https://github.com/EngageMedia-video/cinematacms/blob/main/CODING_STANDARDS.md#write-safe-django-migrations)
+- [Work with coding agents](Working-with-Coding-Agents)
