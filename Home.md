@@ -18,13 +18,10 @@ repository is correct.
 
 The full documentation index is [`docs/index.md`](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/index.md).
 
-## Install and run CinemataCMS
+## Set up a contributor environment
 
-- [Ubuntu 22.04 setup](Setup-Ubuntu-22.04)
 - [macOS setup, manual](Setup-macOS-Manual)
 - [macOS setup, Docker](Setup-macOS-Docker)
-- [Post-installation guide](Post-Installation-Guide)
-- [Creating a superuser](Creating-a-Superuser)
 - [Makefile and uv usage](Makefile-and-uv-Usage)
 
 The developer onboarding guide stays in the repository at
@@ -32,11 +29,17 @@ The developer onboarding guide stays in the repository at
 because it tracks the Makefile, the dependency files, and the service layout,
 and coding agents read it from a checkout.
 
+Server installation and site administration stay in the repository as well:
+[Ubuntu 22.04 installation](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/setup/ubuntu-22.04-setup.md),
+[post-installation guide](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/setup/Post-installation-guide.md),
+and [creating a superuser](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/setup/creating_superuser.md).
+They describe operating a deployment, not contributing to it.
+
 ## Pages
 
 - [Contributor Quickstart](Contributor-Quickstart)
 - [Working with Coding Agents](Working-with-Coding-Agents)
-- The install pages listed above
+- The contributor setup pages listed above
 
 ## What belongs in this wiki
 
