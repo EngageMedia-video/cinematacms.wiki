@@ -4,6 +4,9 @@ This tutorial adds Prometheus, an OpenTelemetry Collector, and Grafana to a
 single-server CinemataCMS installation. Grafana shows application traffic,
 errors, latency, Celery queue depth, and Celery beat freshness.
 
+Use the [full observability setup](Full-Observability-Setup) when you also need
+centralized logs, searchable traces, host metrics, and alerts.
+
 The starter setup stores metrics on the application server. The Collector
 writes trace summaries to the systemd journal. Use an external OTLP backend if
 you need searchable traces or centralized logs.
