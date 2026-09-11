@@ -57,6 +57,14 @@ binds Grafana to `127.0.0.1:3000`, and provisions the starter dashboard.
 
 ## Publish Grafana through nginx
 
+Obtain the certificate before you enable the public Grafana site. Stop any
+other service that uses port 80 during the standalone challenge:
+
+```bash
+sudo certbot certonly --standalone \
+  --domains your-grafana-hostname.example.org
+```
+
 Copy the example and replace its hostname:
 
 ```bash
@@ -70,8 +78,10 @@ sudo nginx -t
 sudo systemctl reload nginx
 ```
 
-Use Certbot or your existing TLS service to enable HTTPS. Do not publish ports
-`3000`, `4318`, or `9090` directly.
+The example redirects HTTP to HTTPS and reads the certificate from
+`/etc/letsencrypt/live/grafana.video.example.org/`. Replace the hostname in the
+certificate paths when you edit the server name. Do not publish ports `3000`,
+`4318`, or `9090` directly.
 
 Keep the `zz-` prefix. Nginx loads enabled sites by filename, and the prefix
 prevents the Grafana site from replacing the application site as the default
