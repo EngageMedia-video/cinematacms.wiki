@@ -8,6 +8,8 @@ The starter setup stores metrics on the application server. The Collector
 writes trace summaries to the systemd journal. Use an external OTLP backend if
 you need searchable traces or centralized logs.
 
+![CinemataCMS overview dashboard](images/self-hosted-observability-dashboard.png)
+
 ## Before you start
 
 Complete the standard Ubuntu 22.04 installation first. You also need root
@@ -56,17 +58,21 @@ Copy the example and replace its hostname:
 
 ```bash
 sudo cp deploy/grafana/nginx.conf.example \
-  /etc/nginx/sites-available/cinematacms-grafana
+  /etc/nginx/sites-available/zz-cinematacms-grafana
 sudo sed -i 's/grafana.video.example.org/your-grafana-hostname.example.org/g' \
-  /etc/nginx/sites-available/cinematacms-grafana
-sudo ln -s /etc/nginx/sites-available/cinematacms-grafana \
-  /etc/nginx/sites-enabled/cinematacms-grafana
+  /etc/nginx/sites-available/zz-cinematacms-grafana
+sudo ln -s /etc/nginx/sites-available/zz-cinematacms-grafana \
+  /etc/nginx/sites-enabled/zz-cinematacms-grafana
 sudo nginx -t
 sudo systemctl reload nginx
 ```
 
 Use Certbot or your existing TLS service to enable HTTPS. Do not publish ports
 `3000`, `4318`, or `9090` directly.
+
+Keep the `zz-` prefix. Nginx loads enabled sites by filename, and the prefix
+prevents the Grafana site from replacing the application site as the default
+server for Prometheus's loopback scrape.
 
 ## Open the dashboard
 
