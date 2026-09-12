@@ -1,11 +1,35 @@
-# Install self-hosted observability
+# Set up observability
 
-This tutorial adds Prometheus, an OpenTelemetry Collector, and Grafana to a
-single-server CinemataCMS installation. Grafana shows application traffic,
-errors, latency, Celery queue depth, and Celery beat freshness.
+This guide covers the starter and full self-hosted observability setups for a
+CinemataCMS installation.
 
-Use the [full observability setup](Full-Observability-Setup) when you also need
-centralized logs, searchable traces, host metrics, and alerts.
+The starter setup installs Prometheus, an OpenTelemetry Collector, and Grafana
+on one server. The full setup adds centralized logs, searchable traces, host
+metrics, dashboards, and alerts.
+
+## Recommended reference stack
+
+For a complete self-hosted deployment, CinemataCMS recommends this reference
+stack:
+
+- [Grafana](https://grafana.com/docs/grafana/latest/) for dashboards,
+  data-source access, and incident investigation
+- [VictoriaMetrics](https://docs.victoriametrics.com/victoriametrics/) for
+  Prometheus-compatible metrics storage and queries
+- [VictoriaLogs](https://docs.victoriametrics.com/victorialogs/) for
+  centralized logs
+- [VictoriaTraces](https://docs.victoriametrics.com/victoriatraces/) for trace
+  storage and search
+- [OpenTelemetry Collector](https://opentelemetry.io/docs/collector/) for
+  metrics, logs, and traces ingestion
+- node exporter plus PostgreSQL, Redis, Nginx, and Celery exporters for host
+  and service metrics
+- vmalert and Alertmanager for alert evaluation and notification routing
+
+The application remains backend-neutral. You can replace a component when the
+replacement accepts the same input and provides the same query capability.
+VictoriaTraces is currently a preview product. Review its current support level
+before you make it your production trace store.
 
 The starter setup stores metrics on the application server. The Collector
 writes trace summaries to the systemd journal. Use an external OTLP backend if
@@ -111,15 +135,200 @@ sudo ss -lntp | grep -E ':(3000|4318|9090)\b'
 
 All services must report `active`. Each listener must use `127.0.0.1`.
 
-## Understand the limits
+## Starter setup limits
 
 This setup suits a small single-server installation. It does not provide
 centralized logs, durable trace search, alert routing, or high availability.
 The [application observability contract](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/technical/observability-contract.md)
 documents the metrics, trace attributes, privacy rules, and OTLP integration
-points available to an external platform.
+points available to the full setup.
 
-## Remove Grafana
+## Build the full reference stack
+
+Use this setup when you need centralized telemetry and incident response beyond
+one host. Keep storage APIs, exporters, and OTLP receivers on loopback when the
+components share a server. For a multi-server deployment, require TLS and
+authentication between every host.
+
+### Check the server
+
+Record the current revision and capacity before you add telemetry storage:
+
+```bash
+cd /home/cinemata/cinematacms
+git status --short
+git rev-parse HEAD
+df -h /
+free -h
+sudo du -sh /var/lib /var/log /home/cinemata
+```
+
+Reserve at least 20 percent of the filesystem after the estimated telemetry
+data is stored. Measure ingestion for several days before you set retention.
+
+### Configure CinemataCMS
+
+Apply managed observability mode. Replace the example values with the hostname
+and proxy mode used by your installation:
+
+```bash
+sudo ./deploy/apply-release-config.sh \
+  --domain video.example.org \
+  --proxy none \
+  --observability managed \
+  --no-restart
+sudo ./restart_script.sh --no-pull
+```
+
+Managed mode enables application traces and expects an OTLP HTTP receiver at
+`http://127.0.0.1:4318/v1/traces`. It does not install a second Prometheus
+server or OpenTelemetry Collector.
+
+Confirm that the application and protected metrics endpoint work:
+
+```bash
+sudo systemctl is-active mediacms nginx
+curl --fail --silent --show-error https://video.example.org/ >/dev/null
+curl --fail --silent --show-error http://127.0.0.1/metrics >/dev/null
+```
+
+The public `/metrics` URL must remain blocked. Only the local collector or
+metrics service needs access.
+
+### Collect metrics
+
+Configure the OpenTelemetry Collector or a Prometheus-compatible scrape agent
+to collect `http://127.0.0.1/metrics` every 15 seconds. Set the job name to
+`cinematacms` and store the samples in VictoriaMetrics.
+
+The metrics store must retain names and labels without rewriting them. The
+[application observability contract](https://github.com/EngageMedia-video/cinematacms/blob/main/docs/technical/observability-contract.md)
+defines the supported metrics, bounded labels, and privacy rules.
+
+Verify the scrape with this PromQL query:
+
+```promql
+up{job="cinematacms"}
+```
+
+The query must return `1`.
+
+Install exporters for the services that your installation runs:
+
+- node exporter for CPU, load, memory, paging, filesystem, disk I/O, network,
+  uptime, and process counts
+- PostgreSQL exporter for connections, locks, transactions, and database size
+- Redis exporter for memory, clients, evictions, and command failures
+- Nginx exporter for connections and request handling
+- a Celery exporter for queue depth and worker health
+
+Bind exporter listeners to loopback. Use the same collection path that gathers
+the CinemataCMS application metrics.
+
+### Collect logs
+
+Send these sources to VictoriaLogs through the OpenTelemetry Collector:
+
+- the CinemataCMS structured application log
+- `mediacms.service`
+- every Celery worker and Celery beat service
+- Nginx access and error logs
+- PostgreSQL and Redis service journals
+- every observability service journal
+
+Attach only bounded labels such as `service`, `unit`, `severity`, `operation`,
+`outcome`, and `reason_code`. Keep high-cardinality values in the log body.
+
+Before export, remove authorization headers, cookies, tokens, passwords,
+credentialed connection strings, email addresses, and raw user identifiers.
+Limit the stored message size to prevent stack traces or request bodies from
+consuming unbounded storage.
+
+### Collect traces
+
+Configure the OpenTelemetry Collector to receive OTLP HTTP on
+`127.0.0.1:4318`. Export traces to VictoriaTraces or another trace backend that
+accepts OTLP.
+
+Start by retaining every error trace and 10 percent of routine successful
+traces. Adjust the rate from measured volume and investigation needs.
+
+Preserve `trace_id` in both the trace store and structured logs. Grafana can
+then link a log entry to its trace waterfall.
+
+### Provision dashboards and alerts
+
+Create separate dashboards for these tasks:
+
+- application traffic, error ratio, latency, queues, and scheduled jobs
+- server CPU, memory, filesystem, disk I/O, network, and uptime
+- per-service running logs
+- trace search and span waterfalls
+- incident search across time, service, operation, outcome, reason code,
+  route, HTTP status, task ID, and trace ID
+
+Do not combine every signal into one dashboard. During an incident, operators
+need an overview first and focused views for the next question.
+
+Use vmalert and Alertmanager for conditions that require action:
+
+- the application metrics target is down
+- the HTTP 5xx ratio or p95 latency exceeds its agreed threshold
+- a Celery queue grows without recovery
+- Celery beat stops reporting freshness
+- PostgreSQL, Redis, or Nginx becomes unavailable
+- disk space, memory, or load reaches a sustained unsafe level
+- an observability backend stops accepting data
+
+Every alert needs an owner, a notification route, a recovery condition, and a
+short response procedure. Test the notification path before you depend on it.
+
+### Secure access
+
+Publish only the Grafana HTTPS endpoint. Keep anonymous access and public
+account registration disabled. Give Grafana accounts only to authorized
+operators.
+
+Do not expose VictoriaMetrics, VictoriaLogs, VictoriaTraces, exporters,
+Alertmanager, or OTLP receivers to the public internet. If a backend accepts
+traffic from another host, restrict the source network and require TLS with
+authentication.
+
+### Verify the full path
+
+Complete these checks before you depend on the platform during an incident:
+
+1. Generate a request to the CinemataCMS site.
+2. Confirm that the request counter and latency histogram change.
+3. Confirm that the application log appears under the correct service.
+4. Open a recent trace and inspect its spans.
+5. Follow a trace ID from a log entry to the trace view.
+6. Confirm that CPU, memory, filesystem, disk I/O, and network panels contain
+   recent samples.
+7. Stop a test target and confirm that the alert reaches the test receiver.
+8. Restore the target and confirm that the alert resolves.
+9. Search the stores for passwords, tokens, email addresses, and authorization
+   headers. The search must return no telemetry payloads containing those
+   values.
+
+Record the deployed revision, component versions, retention periods, disk
+usage, service status, dashboard checks, and alert test result. Do not record
+credentials or personal data.
+
+### Plan retention and recovery
+
+Set retention from measured daily ingestion and available disk space. Alert on
+projected exhaustion before the filesystem reaches 80 percent.
+
+Back up dashboard definitions, alert rules, data source provisioning, and
+service configuration. Treat telemetry data as disposable only after your
+incident and compliance requirements allow its loss.
+
+To roll back a failed deployment, stop the new collectors and backends, restore
+the previous configuration, and restart the earlier telemetry path. Keep the
+new data directories until you finish the failure review.
+
+## Remove the starter Grafana setup
 
 ```bash
 sudo systemctl disable --now grafana-server
