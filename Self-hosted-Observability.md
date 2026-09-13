@@ -7,6 +7,33 @@ The starter setup installs Prometheus, an OpenTelemetry Collector, and Grafana
 on one server. The full setup adds centralized logs, searchable traces, host
 metrics, dashboards, and alerts.
 
+## Choose your setup
+
+| If you want | Choose | Who installs it |
+| --- | --- | --- |
+| A dashboard for uptime, traffic, errors, and background jobs | Starter setup | A server administrator |
+| Logs, traces, server health, and incident alerts | Full reference stack | A DevOps engineer or experienced server administrator |
+| Someone else to manage the servers and monitoring | A managed monitoring provider | The provider or a contracted administrator |
+
+## If you own the site
+
+You do not need to run the commands on this page to use Grafana. Choose the
+outcome you need from the table, then send this page to the person who manages
+your Linux server.
+
+Ask that person to give you the Grafana address and an account after setup. You
+can then use the dashboard to check whether the site is available, whether
+visitors receive errors, and whether background work is delayed.
+
+Choose the starter setup when you need basic visibility for one server. Choose
+the full reference stack when your team needs to investigate incidents through
+logs and traces, receive alerts, or monitor more than one server.
+
+## Technical installation guide
+
+Read the remaining sections only if you administer the server or work with the
+person who does.
+
 ## Recommended reference stack
 
 For a complete self-hosted deployment, CinemataCMS recommends this reference
@@ -37,7 +64,9 @@ you need searchable traces or centralized logs.
 
 ![CinemataCMS overview dashboard](images/self-hosted-observability-dashboard.png)
 
-## Before you start
+## Install the starter setup
+
+### Before you start
 
 Complete the standard Ubuntu 22.04 installation first. You also need root
 access, an HTTPS hostname for Grafana, and at least 2 GB of free disk space.
@@ -45,7 +74,7 @@ Point the Grafana hostname to the server before you begin.
 
 Run each command from the CinemataCMS checkout.
 
-## Install application telemetry
+### Install application telemetry
 
 ```bash
 sudo ./deploy/apply-release-config.sh --observability local
@@ -56,7 +85,7 @@ curl --fail http://127.0.0.1:9090/-/healthy
 Both services must report `active`. Prometheus listens on `127.0.0.1:9090`.
 The Collector accepts OTLP HTTP traces on `127.0.0.1:4318`.
 
-## Create the Grafana password
+### Create the Grafana password
 
 ```bash
 sudo install -d -m 0750 /etc/cinematacms
@@ -67,7 +96,7 @@ sudo chmod 0600 /etc/cinematacms/grafana-admin-password
 
 Store the password in your password manager. The installer does not print it.
 
-## Install Grafana
+### Install Grafana
 
 Replace the example hostname with your Grafana hostname:
 
@@ -79,7 +108,7 @@ sudo ./deploy/install-local-grafana.sh \
 The installer pins Grafana, disables anonymous access and public sign-up,
 binds Grafana to `127.0.0.1:3000`, and provisions the starter dashboard.
 
-## Publish Grafana through nginx
+### Publish Grafana through nginx
 
 Obtain the certificate before you enable the public Grafana site. Stop any
 other service that uses port 80 during the standalone challenge:
@@ -111,7 +140,7 @@ Keep the `zz-` prefix. Nginx loads enabled sites by filename, and the prefix
 prevents the Grafana site from replacing the application site as the default
 server for Prometheus's loopback scrape.
 
-## Open the dashboard
+### Open the dashboard
 
 Open the Grafana hostname and sign in as `admin`. Retrieve the initial password
 from the root-only file:
@@ -123,7 +152,7 @@ sudo cat /etc/cinematacms/grafana-admin-password
 Open **Dashboards**, **CinemataCMS**, then **CinemataCMS overview**. Generate
 application traffic if the request panels are empty.
 
-## Verify the installation
+### Verify the installation
 
 ```bash
 sudo systemctl is-active \
@@ -342,7 +371,7 @@ sudo systemctl daemon-reload
 These commands keep the Grafana package and database. Remove them only if no
 other application uses this Grafana instance.
 
-## Tested installation
+## Tested starter installation
 
 The maintainers tested these steps on an Ubuntu 22.04 single-server
 installation. Grafana `13.2.1`, Prometheus, and the Collector ran on loopback.
