@@ -213,6 +213,45 @@ Managed mode enables application traces and expects an OTLP HTTP receiver at
 `http://127.0.0.1:4318/v1/traces`. It does not install a second Prometheus
 server or OpenTelemetry Collector.
 
+### Run the full installer
+
+The bundled installer configures the stores, Collector, exporters, Grafana data
+sources and dashboards, alert rules, and loopback-only listeners. Do not
+install a second Prometheus or Collector alongside it.
+
+First create the root-only configuration file:
+
+```bash
+sudo install -m 0600 deploy/observability/observability.env.example \
+  /etc/cinematacms-observability.env
+sudoedit /etc/cinematacms-observability.env
+```
+
+Set these values before continuing:
+
+| Value | Purpose |
+| --- | --- |
+| `GRAFANA_API_TOKEN` | A Viewer service-account token used for installer read-back checks. |
+| `INCIDENT_REFERENCE_LOOKUP_TOKEN` | The existing CinemataCMS observability reference token. Keep it secret. |
+| `POSTGRES_DSN` and `POSTGRES_MONITOR_PASSWORD` | A dedicated PostgreSQL monitoring account. |
+| `EXTERNAL_HEALTH_URL` | Your public HTTPS site address. |
+| `SMTP_*` | Your alert destination, or leave the safe disabled defaults while testing. |
+
+Run the installer, then run its read-only check:
+
+```bash
+sudo deploy/observability/install.sh \
+  --env /etc/cinematacms-observability.env
+sudo deploy/observability/install.sh \
+  --env /etc/cinematacms-observability.env \
+  --verify-only
+```
+
+The installer validates downloads and configuration, then checks metrics, logs,
+traces, alert routing, dashboards, Grafana authentication, and listener scope.
+It keeps storage APIs, exporters, Alertmanager, and OTLP on loopback. Publish
+only Grafana through HTTPS.
+
 Confirm that the application and protected metrics endpoint work:
 
 ```bash
@@ -225,6 +264,10 @@ The public `/metrics` URL must remain blocked. Only the local collector or
 metrics service needs access.
 
 ### Collect metrics
+
+The bundled installer configures the metrics collection described in this and
+the next sections. Read them to understand the architecture; do not configure
+an additional collector when you use the installer.
 
 Configure the OpenTelemetry Collector or a Prometheus-compatible scrape agent
 to collect `http://127.0.0.1/metrics` every 15 seconds. Set the job name to
