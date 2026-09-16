@@ -34,10 +34,6 @@ logs and traces, receive alerts, or monitor more than one server.
 Read the remaining sections only if you administer the server or work with the
 person who does.
 
-After installation, use the [Grafana operations manual](Grafana-Operations-Manual)
-to investigate production alerts, user reports, media failures, background
-tasks, and server resource problems.
-
 ## Recommended reference stack
 
 For a complete self-hosted deployment, CinemataCMS recommends this reference
